@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Resume Fit</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="header">
+    <div class="header-icon"></div>
+    <h1>Resume Fit</h1>
+    <span class="status-label" id="statusLabel">Not configured</span>
+    <span class="status-dot warn" id="statusDot"></span>
+  </div>
+
+  <div class="body">
+    <!-- Resume section -->
+    <div>
+      <div class="section-label">Resume (PDF)</div>
+      <div class="file-drop" id="fileDrop">
+        <input type="file" id="fileInput" accept=".pdf" />
+        <div class="file-drop-inner">
+          <span class="file-icon">📄</span>
+          <div class="file-info">
+            <span class="file-name" id="fileName">Click to upload PDF</span>
+            <span class="file-size" id="fileSize">No file selected</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API key section -->
+    <div>
+      <div class="section-label">Anthropic API Key</div>
+      <div class="input-row">
+        <input
+          type="password"
+          id="apiKeyInput"
+          placeholder="sk-ant-..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn btn-ghost" id="clearBtn">Clear</button>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="save-feedback" id="saveFeedback">Saved!</span>
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
