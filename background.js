@@ -72,16 +72,24 @@ async function handleScore({ jobText, jobTitle, company }) {
     ],
   };
 
-  const response = await fetch(ANTHROPIC_API_URL, {
-    method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
+  const RETRYABLE = new Set([429, 529]);
+  let response;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) {
+      await new Promise((r) => setTimeout(r, 2000 * attempt)); // 2s, 4s
+    }
+    response = await fetch(ANTHROPIC_API_URL, {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    if (response.ok || !RETRYABLE.has(response.status)) break;
+  }
 
   if (!response.ok) {
     const errText = await response.text().catch(() => response.statusText);

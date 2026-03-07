@@ -1,7 +1,20 @@
-// Resume Fit — content script (injected into LinkedIn job pages)
+// Resume Fit — content script (injected into LinkedIn and Indeed job pages)
 
-const BANNER_ID   = 'resume-fit-banner';
-const JOB_PATH_RE = /\/jobs\/view\//;
+const BANNER_ID = 'resume-fit-banner';
+
+function isJobView(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname;
+    // LinkedIn: linkedin.com/jobs/view/12345/
+    if (host.includes('linkedin.com')) return /\/jobs\/view\//.test(u.pathname);
+    // Indeed: /viewjob?jk=... (direct page) or /jobs?...vjk=... (search panel)
+    if (host.includes('indeed.com')) {
+      return u.pathname === '/viewjob' || u.searchParams.has('vjk');
+    }
+  } catch (_) {}
+  return false;
+}
 
 // ── Score badge helpers ──────────────────────────────────────────────────────
 
@@ -152,9 +165,14 @@ function showError(msg) {
 // ── Job text extraction ───────────────────────────────────────────────────────
 
 const DESC_SELECTORS = [
-  // Stable ID
+  // ── Indeed ──
+  '#jobDescriptionText',                        // most reliable Indeed ID
+  '[data-testid="jobDescriptionText"]',
+  '.jobsearch-JobComponent-description',
+  '.jobsearch-jobDescriptionText',
+  '[class*="jobDescription"]',
+  // ── LinkedIn ──
   '#job-details',
-  // Class-based (various LinkedIn UI versions)
   '.jobs-description__content',
   '.jobs-description-content__text',
   '.jobs-description-content__text--stretch',
@@ -163,29 +181,37 @@ const DESC_SELECTORS = [
   '.jobs-description',
   '.description__text',
   '.description__text--rich',
-  // Newer 2024/2025 authenticated UI
   '.job-details-jobs-unified-top-card__content-container',
   '.jobs-details__main-content',
   '.job-view-layout',
-  // Broad attribute/class wildcards
   '[class*="jobs-description"]',
   '[class*="description-content"]',
   '[class*="job-description"]',
-  // Semantic fallbacks
+  // ── Semantic fallbacks ──
   'article',
   'main',
 ];
 
 const TITLE_SELECTORS = [
-  'h1',
+  // Indeed
+  '[data-testid="jobsearch-JobInfoHeader-title"]',
+  'h1.jobsearch-JobInfoHeader-title',
+  '[class*="jobInfoHeader-title"]',
+  // LinkedIn
   '.job-details-jobs-unified-top-card__job-title',
   '[class*="top-card__job-title"]',
   '[class*="job-title"]',
+  // Generic
+  'h1',
 ];
 const COMPANY_SELECTORS = [
+  // Indeed
+  '[data-testid="inlineHeader-companyName"]',
+  '.jobsearch-InlineCompanyRating-companyHeader',
+  '[class*="companyName"]',
+  // LinkedIn
   '.job-details-jobs-unified-top-card__company-name',
   '.jobs-unified-top-card__company-name',
-  '[class*="company-name"]',
   '[class*="topcard__org-name"]',
 ];
 
@@ -325,13 +351,9 @@ function startAnalysis() {
   runScore();
 }
 
-// ── URL polling (LinkedIn SPA) ────────────────────────────────────────────────
+// ── URL polling (SPA navigation on LinkedIn and Indeed search pages) ──────────
 
 let lastUrl = location.href;
-
-function isJobView(url) {
-  return JOB_PATH_RE.test(url);
-}
 
 setInterval(() => {
   const currentUrl = location.href;

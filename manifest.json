@@ -2,10 +2,11 @@
   "manifest_version": 3,
   "name": "Resume Fit",
   "version": "1.0.0",
-  "description": "Shows how well your resume matches a LinkedIn job posting.",
+  "description": "Shows how well your resume matches a job posting on LinkedIn or Indeed.",
   "permissions": ["storage"],
   "host_permissions": [
     "https://www.linkedin.com/*",
+    "https://www.indeed.com/*",
     "https://api.anthropic.com/*"
   ],
   "background": {
@@ -13,7 +14,11 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.linkedin.com/jobs/*"],
+      "matches": [
+        "https://www.linkedin.com/jobs/*",
+        "https://www.indeed.com/viewjob*",
+        "https://www.indeed.com/jobs*"
+      ],
       "js": ["content.js"],
       "run_at": "document_idle"
     }
